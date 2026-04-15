@@ -1,0 +1,188 @@
+{
+    "clientes": [
+        {
+            "id": 1,
+            "nombre": "Juan Perez",
+            "telefono": "221-456-7890",
+            "direccion": "Calle 45 #123",
+            "deudaactual": 150,
+            "credito": 5000,
+            "activo": true,
+            "created_at": "2026-04-01",
+            "historial": [
+                {
+                    "fecha": "2026-04-12",
+                    "tipo": "cargo",
+                    "monto": 100,
+                    "venta": "V20260412014650"
+                },
+                {
+                    "fecha": "2026-04-13",
+                    "tipo": "cargo",
+                    "monto": 360,
+                    "venta": "V20260413225206"
+                },
+                {
+                    "fecha": "2026-04-13",
+                    "tipo": "cargo",
+                    "monto": 100,
+                    "venta": "V20260413225237"
+                },
+                {
+                    "fecha": "2026-04-13",
+                    "tipo": "cargo",
+                    "monto": 50,
+                    "venta": "V20260413225255"
+                },
+                {
+                    "fecha": "2026-04-13",
+                    "tipo": "cargo",
+                    "monto": 100,
+                    "venta": "V20260413233900"
+                },
+                {
+                    "fecha": "2026-04-13",
+                    "tipo": "cargo",
+                    "monto": 100,
+                    "venta": "V20260413234017"
+                },
+                {
+                    "fecha": "2026-04-14",
+                    "tipo": "pago",
+                    "monto": 100,
+                    "venta": "V20260413234017699"
+                },
+                {
+                    "fecha": "2026-04-13",
+                    "tipo": "pago",
+                    "monto": 0,
+                    "forma": "efectivo",
+                    "nota": "Pago parcial"
+                },
+                {
+                    "fecha": "2026-04-13",
+                    "tipo": "pago",
+                    "monto": 0,
+                    "forma": "efectivo",
+                    "nota": "Pago parcial"
+                },
+                {
+                    "fecha": "2026-04-13",
+                    "tipo": "pago",
+                    "monto": 0,
+                    "forma": "efectivo",
+                    "nota": "Pago parcial"
+                },
+                {
+                    "fecha": "2026-04-13",
+                    "tipo": "pago",
+                    "monto": 0,
+                    "forma": "efectivo",
+                    "nota": "Pago parcial"
+                },
+                {
+                    "fecha": "2026-04-13",
+                    "tipo": "pago",
+                    "monto": 0,
+                    "forma": "efectivo",
+                    "nota": "Pago parcial"
+                },
+                {
+                    "fecha": "2026-04-13",
+                    "tipo": "cargo",
+                    "monto": 200,
+                    "venta": "V20260413212031"
+                },
+                {
+                    "fecha": "2026-04-13",
+                    "tipo": "pago",
+                    "monto": 50,
+                    "forma": "efectivo",
+                    "nota": "Pago parcial"
+                }
+            ]
+        },
+        {
+            "id": 2,
+            "nombre": "monica tolaba",
+            "telefono": "3884773405",
+            "direccion": "a la vuelta",
+            "deudaactual": 50,
+            "credito": 50000,
+            "activo": true,
+            "created_at": "2026-04-11",
+            "historial": [
+                {
+                    "fecha": "2026-04-12",
+                    "tipo": "cargo",
+                    "monto": 180,
+                    "venta": "V20260412015719"
+                },
+                {
+                    "fecha": "2026-04-12",
+                    "tipo": "cargo",
+                    "monto": 420,
+                    "venta": "V20260412021114"
+                },
+                {
+                    "fecha": "2026-04-13",
+                    "tipo": "cargo",
+                    "monto": 420,
+                    "venta": "V20260413233459"
+                },
+                {
+                    "fecha": "2026-04-13",
+                    "tipo": "cargo",
+                    "monto": 420,
+                    "venta": "V20260413234101"
+                },
+                {
+                    "fecha": "2026-04-13",
+                    "tipo": "pago",
+                    "monto": 420,
+                    "venta": "V20260413234101114"
+                },
+                {
+                    "fecha": "2026-04-13",
+                    "tipo": "cargo",
+                    "monto": 250,
+                    "venta": "V20260413194759"
+                },
+                {
+                    "fecha": "2026-04-13",
+                    "tipo": "pago",
+                    "monto": 250,
+                    "venta": "V20260413194759996"
+                },
+                {
+                    "fecha": "2026-04-13",
+                    "tipo": "cargo",
+                    "monto": 420,
+                    "venta": "V20260413211620"
+                },
+                {
+                    "fecha": "2026-04-13",
+                    "tipo": "pago",
+                    "monto": 120,
+                    "forma": "efectivo",
+                    "nota": "Pago parcial"
+                },
+                {
+                    "fecha": "2026-04-13",
+                    "tipo": "pago",
+                    "monto": 200,
+                    "forma": "transferencia",
+                    "nota": "Pago parcial"
+                },
+                {
+                    "fecha": "2026-04-13",
+                    "tipo": "pago",
+                    "monto": 50,
+                    "forma": "tarjeta",
+                    "nota": "Pago parcial"
+                }
+            ]
+        }
+    ],
+    "proximoid": 3
+}

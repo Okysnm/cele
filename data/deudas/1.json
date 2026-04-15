@@ -1,0 +1,53 @@
+{
+    "cliente": {
+        "id": 1,
+        "nombre": "Juan Perez"
+    },
+    "ventas": [
+        {
+            "ventaid": "V20260413234017699",
+            "fecha": "2026-04-13",
+            "hora": "23:40:17",
+            "total": 100,
+            "pagado": true,
+            "items": [
+                {
+                    "productoid": 1,
+                    "nombre": "Test",
+                    "cantidad": 1,
+                    "precio": 100,
+                    "total": 100
+                }
+            ],
+            "fecha_pago": "2026-04-14"
+        },
+        {
+            "ventaid": "V20260413212031212",
+            "fecha": "2026-04-13",
+            "hora": "21:20:31",
+            "total": 200,
+            "pagado": false,
+            "items": [
+                {
+                    "productoid": 2,
+                    "nombre": "Pan",
+                    "cantidad": 1,
+                    "precio": 200,
+                    "total": 200
+                }
+            ],
+            "fecha_pago": null,
+            "monto_pagado": 50,
+            "pagos": [
+                {
+                    "monto": 50,
+                    "forma": "efectivo",
+                    "fecha": "2026-04-13"
+                }
+            ]
+        }
+    ],
+    "total": 300,
+    "pendiente": 150,
+    "pagado": 150
+}

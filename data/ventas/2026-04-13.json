@@ -1,0 +1,159 @@
+{
+    "fecha": "2026-04-13",
+    "ventas": [
+        {
+            "id": "V20260413192224395",
+            "fecha": "2026-04-13",
+            "hora": "19:22:24",
+            "items": [
+                {
+                    "productoid": 4,
+                    "nombre": "Arroz 1kg",
+                    "cantidad": 1,
+                    "precio": 420,
+                    "total": 420
+                }
+            ],
+            "pagos": [
+                {
+                    "forma": "efectivo",
+                    "monto": 420
+                }
+            ],
+            "total": 420,
+            "estado": "completa",
+            "efectivo": 420,
+            "tarjeta": 0,
+            "transferencia": 0,
+            "anotado": 0,
+            "anotadopagado": 0,
+            "cliente": null
+        },
+        {
+            "id": "V20260413194759588",
+            "fecha": "2026-04-13",
+            "hora": "19:47:59",
+            "items": [
+                {
+                    "productoid": 1,
+                    "nombre": "Leche La Seren\u00edsima 1L",
+                    "cantidad": 1,
+                    "precio": 250,
+                    "total": 250
+                }
+            ],
+            "pagos": [
+                {
+                    "forma": "anotado",
+                    "monto": 250,
+                    "cliente": 2
+                }
+            ],
+            "total": 250,
+            "estado": "completa",
+            "efectivo": 0,
+            "tarjeta": 0,
+            "transferencia": 0,
+            "anotado": 250,
+            "anotadopagado": 0,
+            "cliente": 2
+        },
+        {
+            "id": "V20260413211620880",
+            "fecha": "2026-04-13",
+            "hora": "21:16:20",
+            "items": [
+                {
+                    "productoid": 4,
+                    "nombre": "Arroz 1kg",
+                    "cantidad": 1,
+                    "precio": 420,
+                    "total": 420
+                }
+            ],
+            "pagos": [
+                {
+                    "forma": "anotado",
+                    "monto": 420,
+                    "cliente": 2
+                }
+            ],
+            "total": 420,
+            "estado": "completa",
+            "efectivo": 0,
+            "tarjeta": 0,
+            "transferencia": 0,
+            "anotado": 420,
+            "anotadopagado": 0,
+            "cliente": 2
+        },
+        {
+            "id": "V20260413212031819",
+            "fecha": "2026-04-13",
+            "hora": "21:20:31",
+            "items": [
+                {
+                    "productoid": 2,
+                    "nombre": "Pan",
+                    "cantidad": 1,
+                    "precio": 200,
+                    "total": 200
+                }
+            ],
+            "pagos": [
+                {
+                    "forma": "anotado",
+                    "monto": 200,
+                    "cliente": 1
+                }
+            ],
+            "total": 200,
+            "estado": "completa",
+            "efectivo": 0,
+            "tarjeta": 0,
+            "transferencia": 0,
+            "anotado": 200,
+            "anotadopagado": 0,
+            "cliente": 1
+        },
+        {
+            "id": "V20260413222431130",
+            "fecha": "2026-04-13",
+            "hora": "22:24:31",
+            "items": [
+                {
+                    "productoid": 8,
+                    "nombre": "Sal Fina 500g",
+                    "cantidad": 1,
+                    "precio": 120,
+                    "total": 120
+                }
+            ],
+            "pagos": [
+                {
+                    "forma": "transferencia",
+                    "monto": 120
+                }
+            ],
+            "total": 120,
+            "estado": "completa",
+            "efectivo": 0,
+            "tarjeta": 0,
+            "transferencia": 120,
+            "anotado": 0,
+            "anotadopagado": 0,
+            "cliente": null
+        }
+    ],
+    "resumen": {
+        "total": 1410,
+        "efectivo": 420,
+        "tarjeta": 0,
+        "transferencia": 120,
+        "anotado": 870,
+        "anotadopagado": 300,
+        "anotadopagado_efectivo": 50,
+        "anotadopagado_transferencia": 200,
+        "anotadopagado_tarjeta": 50
+    }
+}

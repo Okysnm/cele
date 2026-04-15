@@ -1,0 +1,456 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Minimercado - POS</title>
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+    <div class="header">
+        <h1>Minimercado</h1>
+        <button class="menu-toggle" onclick="toggleMenu()">☰</button>
+        <nav id="main-menu">
+            <a href="index.html" class="btn btn-light" onclick="closeMenu()">POS</a>
+            <a href="admin/index.html" class="btn btn-light" onclick="closeMenu()">Admin</a>
+        </nav>
+    </div>
+    <script>
+        function toggleMenu() { document.getElementById('main-menu').classList.toggle('active'); }
+        function closeMenu() { document.getElementById('main-menu').classList.remove('active'); }
+    </script>
+
+    <div class="container">
+        <div class="pos-layout">
+            <div class="productos-section">
+                <div class="search-box">
+                    <span class="icon">🔍</span>
+                    <input type="text" id="buscar" class="form-control" placeholder="Buscar producto..." oninput="filtrarProductos()">
+                </div>
+                <input type="text" id="scanner" style="position:absolute;opacity:0;" placeholder="Escanear" onkeypress="if(event.key==='Enter')buscarPorCodigo()">
+                <button class="btn btn-primary mb-2" onclick="document.getElementById('scanner').focus()">📷 Escanear</button>
+                
+                <div id="productos-grid" class="productos-grid">
+                    <div class="loading"><div class="spinner"></div></div>
+                </div>
+            </div>
+
+            <div class="carrito">
+                <div class="carrito-header">
+                    <h2>Carrito</h2>
+                </div>
+                <div id="carrito-items" class="carrito-items">
+                    <div class="empty-state"><p>Agregue productos</p></div>
+                </div>
+                <div class="carrito-footer">
+                    <div class="carrito-total">
+                        <span class="label">Total:</span>
+                        <span class="monto" id="total-carrito">$0</span>
+                    </div>
+                    <button class="btn btn-success btn-lg btn-block" onclick="abrirCobrar()" id="btn-cobrar" disabled>💰 Cobrar</button>
+                    <button class="btn btn-warning btn-lg btn-block mt-1" onclick="abrirPagarDeuda()">💰 Pagar Deuda</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div id="modal-cobro" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>Cobrar</h3>
+                <button class="modal-close" onclick="cerrarModal()">×</button>
+            </div>
+            <div class="modal-body">
+                <div id="opciones-pago">
+                    <div class="pago-opcion active" id="btn-efectivo" onclick="elegirForma('efectivo')">
+                        <div class="icono">💵</div>
+                        <div class="texto">Efectivo</div>
+                    </div>
+                    <div class="pago-opcion" id="btn-tarjeta" onclick="elegirForma('tarjeta')">
+                        <div class="icono">💳</div>
+                        <div class="texto">Tarjeta</div>
+                    </div>
+                    <div class="pago-opcion" id="btn-transferencia" onclick="elegirForma('transferencia')">
+                        <div class="icono">📱</div>
+                        <div class="texto">Transferencia</div>
+                    </div>
+                    <div class="pago-opcion" id="btn-anotado" onclick="elegirForma('anotado')">
+                        <div class="icono">📝</div>
+                        <div class="texto">Anotado</div>
+                    </div>
+                </div>
+
+                <div id="panel-efectivo" class="form-group">
+                    <label>Monto recibido:</label>
+                    <input type="number" id="monto-recibido" class="form-control" placeholder="Ej: 500" oninput="calcVuelto()">
+                    <p class="mt-1" style="font-size:20px;">Vuelto: <strong id="vuelto" style="color:#28a745;">$0</strong></p>
+                </div>
+
+                <div id="panel-anotado" class="form-group hidden">
+                    <label>Cliente:</label>
+                    <select id="cliente-select" class="form-control">
+                        <option value="">Seleccionar cliente...</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label>Total a pagar:</label>
+                    <input type="text" id="total-pagar" class="form-control" readonly style="font-size:28px;font-weight:bold;text-align:center;background:#e9ecef;">
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-light" onclick="cerrarModal()">Cancelar</button>
+                <button class="btn btn-success btn-lg" onclick="registrarVenta()" id="btn-confirmar">✓ Confirmar</button>
+            </div>
+        </div>
+    </div>
+
+    <div id="modal-pagar-deuda" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>Pagar Deuda</h3>
+                <button class="modal-close" onclick="cerrarModalPagarDeuda()">×</button>
+            </div>
+            <div class="modal-body">
+                <div class="form-group">
+                    <label>Cliente:</label>
+                    <select id="cliente-deuda-select" class="form-control" onchange="cargarDeudaCliente()">
+                        <option value="">Seleccionar cliente...</option>
+                    </select>
+                </div>
+                <div id="info-deuda" class="hidden">
+                    <div class="form-group">
+                        <label>Deuda actual:</label>
+                        <input type="text" id="deuda-actual" class="form-control" readonly style="font-size:24px;font-weight:bold;color:#dc3545;">
+                    </div>
+                    <div class="form-group">
+                        <label>Monto a pagar:</label>
+                        <input type="number" id="monto-pagar-deuda" class="form-control" placeholder="Ingrese monto">
+                    </div>
+                    <div class="form-group">
+                        <label>Forma de pago:</label>
+                        <select id="forma-pago-deuda" class="form-control">
+                            <option value="efectivo">Efectivo</option>
+                            <option value="tarjeta">Tarjeta</option>
+                            <option value="transferencia">Transferencia</option>
+                        </select>
+                    </div>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-light" onclick="cerrarModalPagarDeuda()">Cancelar</button>
+                <button class="btn btn-success btn-lg" onclick="confirmarPagoDeuda()">✓ Confirmar Pago</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let productos = [];
+        let itemsCarrito = [];
+        let forma = 'efectivo';
+
+        function formatMoney(num) {
+            return new Intl.NumberFormat('es-AR', { style: 'currency', currency: 'ARS' }).format(num);
+        }
+
+        async function cargarProductos() {
+            try {
+                const res = await fetch('api/productos.php');
+                productos = await res.json();
+                renderProductos(productos);
+            } catch(e) {
+                alert('Error: ' + e.message);
+            }
+        }
+
+        function renderProductos(lista) {
+            const grid = document.getElementById('productos-grid');
+            grid.innerHTML = lista.map(p => 
+                '<div class="producto-card' + (p.stock <= (p.stockminimo || 5) ? ' low-stock' : '') + '" onclick="agregarItem(' + p.id + ')">' +
+                    '<div class="nombre">' + p.nombre + '</div>' +
+                    '<div class="precio">' + formatMoney(p.precio) + '</div>' +
+                    '<div class="stock">Stock: ' + p.stock + '</div>' +
+                '</div>'
+            ).join('');
+        }
+
+        function agregarItem(id) {
+            const prod = productos.find(p => p.id === id);
+            if (!prod) return;
+            if (prod.stock <= 0) { alert('Sin stock'); return; }
+            
+            const existing = itemsCarrito.find(i => i.id === id);
+            if (existing) {
+                if (existing.cantidad < prod.stock) {
+                    existing.cantidad++;
+                    existing.total = existing.cantidad * prod.precio;
+                }
+            } else {
+                itemsCarrito.push({
+                    id: prod.id,
+                    nombre: prod.nombre,
+                    precio: prod.precio,
+                    cantidad: 1,
+                    total: prod.precio
+                });
+            }
+            renderCarrito();
+        }
+
+        function renderCarrito() {
+            const div = document.getElementById('carrito-items');
+            const totalEl = document.getElementById('total-carrito');
+            
+            if (itemsCarrito.length === 0) {
+                div.innerHTML = '<div class="empty-state"><p>Agregue productos</p></div>';
+            } else {
+                div.innerHTML = itemsCarrito.map((item, idx) => 
+                    '<div class="carrito-item">' +
+                        '<div class="info"><div class="nombre">' + item.nombre + '</div>' +
+                        '<div class="precio">' + formatMoney(item.precio) + '</div></div>' +
+                        '<div class="cantidad">' +
+                            '<button onclick="cambiarCant(' + idx + ',-1)">-</button>' +
+                            '<span>' + item.cantidad + '</span>' +
+                            '<button onclick="cambiarCant(' + idx + ',1)">+</button>' +
+                        '</div>' +
+                        '<div class="subtotal">' + formatMoney(item.total) + '</div>' +
+                        '<button onclick="eliminarItem(' + idx + ')" style="background:#dc3545;color:#fff;border:none;padding:5px 8px;border-radius:4px;cursor:pointer;">×</button>' +
+                    '</div>'
+                ).join('');
+            }
+            
+            const total = itemsCarrito.reduce((sum,i) => sum + i.total, 0);
+            totalEl.textContent = formatMoney(total);
+            
+            const btnCobrar = document.getElementById('btn-cobrar');
+            if (btnCobrar) btnCobrar.disabled = itemsCarrito.length === 0;
+        }
+
+        function cambiarCant(idx, delta) {
+            const item = itemsCarrito[idx];
+            item.cantidad += delta;
+            if (item.cantidad <= 0) {
+                eliminarItem(idx);
+            } else {
+                item.total = item.cantidad * item.precio;
+                renderCarrito();
+            }
+        }
+
+        function eliminarItem(idx) {
+            itemsCarrito.splice(idx, 1);
+            renderCarrito();
+        }
+
+        function filtrarProductos() {
+            const busqueda = document.getElementById('buscar').value.toLowerCase();
+            const filtrados = productos.filter(p => 
+                p.nombre.toLowerCase().includes(busqueda) || 
+                (p.codigo && p.codigo.includes(busqueda))
+            );
+            renderProductos(filtrados);
+        }
+
+        function buscarPorCodigo() {
+            const cod = document.getElementById('scanner').value;
+            const prod = productos.find(p => p.codigo === cod);
+            if (prod) {
+                agregarItem(prod.id);
+                document.getElementById('scanner').value = '';
+            }
+        }
+
+        function elegirForma(f) {
+            if (itemsCarrito.length === 0) {
+                alert('Agregue productos primero');
+                return;
+            }
+            forma = f;
+            document.querySelectorAll('.pago-opcion').forEach(el => el.classList.remove('active'));
+            document.getElementById('btn-' + f).classList.add('active');
+            document.getElementById('panel-efectivo').classList.toggle('hidden', f !== 'efectivo');
+            document.getElementById('panel-anotado').classList.toggle('hidden', f !== 'anotado');
+            
+            if (f === 'anotado') {
+                const sel = document.getElementById('cliente-select');
+                sel.innerHTML = '<option value="">Seleccionar...</option>';
+                if (clientesCache && clientesCache.length > 0) {
+                    clientesCache.forEach(c => sel.innerHTML += '<option value="'+c.id+'">'+c.nombre+'</option>');
+                }
+            }
+        }
+
+        function calcVuelto() {
+            const total = parseFloat(document.getElementById('total-pagar').value) || 0;
+            const rec = parseFloat(document.getElementById('monto-recibido').value) || 0;
+            const vu = Math.max(0, rec - total);
+            document.getElementById('vuelto').textContent = formatMoney(vu);
+        }
+
+        function abrirCobrar() {
+            const total = itemsCarrito.reduce((sum,i) => sum + i.total, 0);
+            if (total === 0) { alert('Carrito vacío'); return; }
+            
+            document.getElementById('total-pagar').value = total;
+            document.getElementById('monto-recibido').value = '';
+            document.getElementById('vuelto').textContent = '$0';
+            document.getElementById('modal-cobro').classList.add('active');
+            
+            elegirForma('efectivo');
+        }
+
+        function cerrarModal() {
+            document.getElementById('modal-cobro').classList.remove('active');
+        }
+
+        async function registrarVenta() {
+            if (itemsCarrito.length === 0) {
+                alert('Agregue productos primero');
+                return;
+            }
+            
+            const total = itemsCarrito.reduce((sum,i) => sum + i.total, 0);
+            let pagos = [{ forma: forma, monto: total }];
+            
+            if (forma === 'anotado') {
+                const cli = document.getElementById('cliente-select').value;
+                if (!cli) { alert('Seleccione cliente'); return; }
+                pagos[0].cliente = parseInt(cli);
+            } else if (forma === 'efectivo') {
+                const rec = parseFloat(document.getElementById('monto-recibido').value) || 0;
+                if (rec < total) { alert('Monto insuficiente'); return; }
+            }
+
+            const ventaData = { items: itemsCarrito, pagos: pagos };
+            console.log('Enviando:', ventaData);
+            
+            const btnConfirmar = document.getElementById('btn-confirmar');
+            if (btnConfirmar) btnConfirmar.disabled = true;
+            
+            try {
+                const res = await fetch('api/ventas.php', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(ventaData)
+                });
+                
+                const text = await res.text();
+                console.log('Response:', res.status, text);
+                
+                if (!res.ok) {
+                    alert('Error del servidor: ' + text);
+                    return;
+                }
+                
+                const result = JSON.parse(text);
+                if (result.error) { alert(result.error); return; }
+                
+                alert('Venta registrada: ' + (result.venta?.id || result.id));
+                itemsCarrito = [];
+                renderCarrito();
+                cerrarModal();
+                cargarProductos();
+            } catch(e) {
+                alert('Error de conexión: ' + e.message);
+            } finally {
+                const btnConfirmar = document.getElementById('btn-confirmar');
+                if (btnConfirmar) btnConfirmar.disabled = false;
+            }
+        }
+
+        async function abrirPagarDeuda() {
+            const sel = document.getElementById('cliente-deuda-select');
+            sel.innerHTML = '<option value="">Seleccionar cliente...</option>';
+            
+            try {
+                const res = await fetch('api/deudas.php?action=condeuda');
+                const clientes = await res.json();
+                
+                if (clientes.length === 0) {
+                    alert('No hay clientes con deuda');
+                    return;
+                }
+                
+                clientes.forEach(c => {
+                    sel.innerHTML += '<option value="'+c.id+'">'+c.nombre+' - Deuda: '+formatMoney(c.deudaactual)+'</option>';
+                });
+                
+                document.getElementById('modal-pagar-deuda').classList.add('active');
+            } catch(e) {
+                alert('Error: ' + e.message);
+            }
+        }
+        
+        async function cargarDeudaCliente() {
+            const clienteId = document.getElementById('cliente-deuda-select').value;
+            const infoDeuda = document.getElementById('info-deuda');
+            
+            if (!clienteId) {
+                infoDeuda.classList.add('hidden');
+                return;
+            }
+            
+            try {
+                const res = await fetch('api/deudas.php?id=' + clienteId);
+                const deuda = await res.json();
+                
+                document.getElementById('deuda-actual').value = formatMoney(deuda.pendiente);
+                document.getElementById('monto-pagar-deuda').value = deuda.pendiente;
+                infoDeuda.classList.remove('hidden');
+            } catch(e) {
+                alert('Error: ' + e.message);
+            }
+        }
+        
+        async function confirmarPagoDeuda() {
+            const clienteId = document.getElementById('cliente-deuda-select').value;
+            const monto = parseFloat(document.getElementById('monto-pagar-deuda').value) || 0;
+            const formaPago = document.getElementById('forma-pago-deuda').value;
+            
+            if (!clienteId) { alert('Seleccione cliente'); return; }
+            if (monto <= 0) { alert('Ingrese monto'); return; }
+            
+            try {
+                const res = await fetch('api/deudas.php?action=pagarparcial', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ 
+                        cliente: parseInt(clienteId), 
+                        monto: monto,
+                        forma: formaPago
+                    })
+                });
+                
+                const result = await res.json();
+                
+                if (result.success) {
+                    alert('Pago registrado: ' + formatMoney(result.monto_pagado));
+                    cerrarModalPagarDeuda();
+                } else {
+                    alert(result.error || 'Error al registrar pago');
+                }
+            } catch(e) {
+                alert('Error: ' + e.message);
+            }
+        }
+        
+        function cerrarModalPagarDeuda() {
+            document.getElementById('modal-pagar-deuda').classList.remove('active');
+            document.getElementById('info-deuda').classList.add('hidden');
+            document.getElementById('cliente-deuda-select').value = '';
+        }
+
+        let clientesCache = [];
+        
+        async function cargarClientes() {
+            try {
+                const res = await fetch('api/clientes.php?action=todos');
+                clientesCache = await res.json();
+            } catch(e) { console.error('Error cargando clientes:', e); }
+        }
+        
+        cargarProductos();
+        cargarClientes();
+    </script>
+</body>
+</html>

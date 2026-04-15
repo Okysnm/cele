@@ -1,0 +1,193 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Clientes - Admin</title>
+    <link rel="stylesheet" href="../css/style.css">
+</head>
+<body>
+    <div class="header">
+        <h1>Minimercado - Admin</h1>
+        <button class="menu-toggle" onclick="toggleMenu()">☰</button>
+        <nav id="main-menu">
+            <a href="../index.html" class="btn btn-light" onclick="closeMenu()">POS</a>
+            <a href="index.html" class="btn btn-light" onclick="closeMenu()">Dashboard</a>
+            <a href="productos.html" class="btn btn-light" onclick="closeMenu()">Productos</a>
+            <a href="clientes.html" class="btn btn-light" onclick="closeMenu()">Clientes</a>
+            <a href="deudas.html" class="btn btn-light" onclick="closeMenu()">Deudas</a>
+            <a href="ventas.html" class="btn btn-light" onclick="closeMenu()">Ventas</a>
+        </nav>
+    </div>
+    <script>
+        function toggleMenu() { document.getElementById('main-menu').classList.toggle('active'); }
+        function closeMenu() { document.getElementById('main-menu').classList.remove('active'); }
+    </script>
+
+    <div class="container">
+        <div class="card">
+            <div class="card-header">
+                <h2>Clientes</h2>
+                <button class="btn btn-primary" onclick="nuevoCliente()">+ Nuevo Cliente</button>
+            </div>
+            
+            <div class="flex gap-1 mb-2">
+                <button class="btn btn-light" onclick="cargarTablaClientes(false)">Todos</button>
+                <button class="btn btn-light" onclick="cargarTablaClientes(true)">Con Deuda</button>
+            </div>
+
+            <table class="table">
+                <thead>
+                    <tr>
+                        <th>ID</th>
+                        <th>Nombre</th>
+                        <th>Teléfono</th>
+                        <th>Dirección</th>
+                        <th>Deuda Actual</th>
+                        <th>Crédito</th>
+                        <th>Acciones</th>
+                    </tr>
+                </thead>
+                <tbody id="clientes-tabla">
+                    <tr><td colspan="7">Cargando...</td></tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <div id="modal-cliente" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>Cliente</h3>
+                <button class="modal-close" onclick="cerrarModal('modal-cliente')">×</button>
+            </div>
+            <div class="modal-body">
+                <input type="hidden" id="cliente-id">
+                
+                <div class="form-group">
+                    <label>Nombre *</label>
+                    <input type="text" id="cliente-nombre" class="form-control" required>
+                </div>
+                
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>Teléfono</label>
+                        <input type="text" id="cliente-telefono" class="form-control">
+                    </div>
+                    <div class="form-group">
+                        <label>Dirección</label>
+                        <input type="text" id="cliente-direccion" class="form-control">
+                    </div>
+                </div>
+                
+                <div class="form-group">
+                    <label>Límite de Crédito</label>
+                    <input type="number" id="cliente-credito" class="form-control" value="5000">
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-light" onclick="cerrarModal('modal-cliente')">Cancelar</button>
+                <button class="btn btn-primary" onclick="guardarCliente()">Guardar</button>
+            </div>
+        </div>
+    </div>
+
+    <script src="../js/app.js"></script>
+    <script>
+        if (!window.localStorage.getItem('admin_token')) {
+            window.location.href = 'login.html';
+        }
+        document.querySelector('.header nav').innerHTML += '<button class="btn btn-danger" onclick="logout()">Salir</button>';
+
+        function formatMoney(amount) {
+            return new Intl.NumberFormat('es-AR', { style: 'currency', currency: 'ARS' }).format(amount);
+        }
+
+        async function cargarTablaClientes(condeuda = false) {
+            const tbody = document.getElementById('clientes-tabla');
+            try {
+                const action = condeuda ? 'condeuda' : 'todos';
+                const response = await fetch('../api/clientes.php?action=' + action);
+                const clientes = await response.json();
+                
+                tbody.innerHTML = clientes.map(c => {
+                    const tieneDeuda = c.deudaactual > 0;
+                    return '<tr>' +
+                        '<td>' + c.id + '</td>' +
+                        '<td>' + c.nombre + '</td>' +
+                        '<td>' + c.telefono + '</td>' +
+                        '<td>' + c.direccion + '</td>' +
+                        '<td class="' + (tieneDeuda ? 'text-danger' : '') + '">' + formatMoney(c.deudaactual) + '</td>' +
+                        '<td>' + formatMoney(c.credito) + '</td>' +
+                        '<td>' +
+                            '<button class="btn btn-sm btn-primary" onclick="editarCliente(' + c.id + ')">Editar</button> ' +
+                            '<button class="btn btn-sm btn-success" onclick="pagarDeuda(' + c.id + ')">Pagar</button> ' +
+                            '<button class="btn btn-sm btn-danger" onclick="eliminarCliente(' + c.id + ')">Eliminar</button>' +
+                        '</td>' +
+                    '</tr>';
+                }).join('') || '<tr><td colspan="7">No hay clientes</td></tr>';
+            } catch (err) {
+                tbody.innerHTML = '<tr><td colspan="7">Error: ' + err.message + '</td></tr>';
+            }
+        }
+
+        async function editarCliente(id) {
+            try {
+                const response = await fetch('../api/clientes.php?action=todos');
+                const clientes = await response.json();
+                const cliente = clientes.find(c => c.id === id);
+                if (!cliente) return;
+                document.getElementById('cliente-id').value = cliente.id;
+                document.getElementById('cliente-nombre').value = cliente.nombre;
+                document.getElementById('cliente-telefono').value = cliente.telefono;
+                document.getElementById('cliente-direccion').value = cliente.direccion;
+                document.getElementById('cliente-credito').value = cliente.credito;
+                document.getElementById('modal-cliente').classList.add('active');
+            } catch (err) {
+                alert('Error: ' + err.message);
+            }
+        }
+
+        async function guardarCliente() {
+            const cliente = {
+                id: document.getElementById('cliente-id').value || null,
+                nombre: document.getElementById('cliente-nombre').value,
+                telefono: document.getElementById('cliente-telefono').value,
+                direccion: document.getElementById('cliente-direccion').value,
+                credito: parseFloat(document.getElementById('cliente-credito').value) || 5000
+            };
+            if (!cliente.nombre) { alert('Nombre requerido'); return; }
+            const method = cliente.id ? 'PUT' : 'POST';
+            const url = cliente.id ? '../api/clientes.php?id=' + cliente.id : '../api/clientes.php';
+            await fetch(url, { method, headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(cliente) });
+            cerrarModal('modal-cliente');
+            cargarTablaClientes();
+        }
+
+        async function pagarDeuda(id) {
+            const monto = prompt('Monto a pagar:');
+            if (!monto) return;
+            await fetch('../api/clientes.php?action=pagar&id=' + id + '&monto=' + parseFloat(monto), { method: 'POST' });
+            cargarTablaClientes();
+        }
+
+        async function eliminarCliente(id) {
+            if (!confirm('¿Eliminar cliente?')) return;
+            await fetch('../api/clientes.php?id=' + id, { method: 'DELETE' });
+            cargarTablaClientes();
+        }
+
+        function nuevoCliente() {
+            document.getElementById('cliente-id').value = '';
+            document.getElementById('cliente-nombre').value = '';
+            document.getElementById('cliente-telefono').value = '';
+            document.getElementById('cliente-direccion').value = '';
+            document.getElementById('cliente-credito').value = '5000';
+            document.getElementById('modal-cliente').classList.add('active');
+        }
+
+        function cerrarModal(id) { document.getElementById(id).classList.remove('active'); }
+        cargarTablaClientes();
+    </script>
+</body>
+</html>

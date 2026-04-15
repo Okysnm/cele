@@ -1,0 +1,80 @@
+{
+    "cliente": {
+        "id": 2,
+        "nombre": "monica tolaba"
+    },
+    "ventas": [
+        {
+            "ventaid": "V20260413234101114",
+            "fecha": "2026-04-13",
+            "hora": "23:41:01",
+            "total": 420,
+            "pagado": true,
+            "items": [
+                {
+                    "productoid": 4,
+                    "nombre": "Arroz 1kg",
+                    "cantidad": 1,
+                    "precio": 420,
+                    "total": 420
+                }
+            ],
+            "fecha_pago": "2026-04-13"
+        },
+        {
+            "ventaid": "V20260413194759996",
+            "fecha": "2026-04-13",
+            "hora": "19:47:59",
+            "total": 250,
+            "pagado": true,
+            "items": [
+                {
+                    "productoid": 1,
+                    "nombre": "Leche La Seren\u00edsima 1L",
+                    "cantidad": 1,
+                    "precio": 250,
+                    "total": 250
+                }
+            ],
+            "fecha_pago": "2026-04-13"
+        },
+        {
+            "ventaid": "V20260413211620675",
+            "fecha": "2026-04-13",
+            "hora": "21:16:20",
+            "total": 420,
+            "pagado": false,
+            "items": [
+                {
+                    "productoid": 4,
+                    "nombre": "Arroz 1kg",
+                    "cantidad": 1,
+                    "precio": 420,
+                    "total": 420
+                }
+            ],
+            "fecha_pago": null,
+            "monto_pagado": 370,
+            "pagos": [
+                {
+                    "monto": 120,
+                    "forma": "efectivo",
+                    "fecha": "2026-04-13"
+                },
+                {
+                    "monto": 200,
+                    "forma": "transferencia",
+                    "fecha": "2026-04-13"
+                },
+                {
+                    "monto": 50,
+                    "forma": "tarjeta",
+                    "fecha": "2026-04-13"
+                }
+            ]
+        }
+    ],
+    "total": 1090,
+    "pendiente": 50,
+    "pagado": 1040
+}

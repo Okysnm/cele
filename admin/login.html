@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Login - Admin</title>
+    <link rel="stylesheet" href="../css/style.css">
+    <style>
+        body {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            background: linear-gradient(135deg, #2c7744 0%, #1e5030 100%);
+        }
+        .login-box {
+            background: white;
+            padding: 40px;
+            border-radius: 12px;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.2);
+            width: 100%;
+            max-width: 400px;
+            text-align: center;
+        }
+        .login-box h1 {
+            color: #2c7744;
+            margin-bottom: 30px;
+        }
+        .login-box input {
+            width: 100%;
+            padding: 15px;
+            border: 2px solid #dee2e6;
+            border-radius: 8px;
+            font-size: 16px;
+            margin-bottom: 20px;
+        }
+        .login-box input:focus {
+            outline: none;
+            border-color: #2c7744;
+        }
+        .login-box button {
+            width: 100%;
+            padding: 15px;
+            background: #2c7744;
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+        }
+        .login-box button:hover {
+            background: #1e5030;
+        }
+        .error {
+            color: #dc3545;
+            margin-bottom: 15px;
+            display: none;
+        }
+    </style>
+</head>
+<body>
+    <div class="login-box">
+        <h1>Minimercado - Admin</h1>
+        <p class="error" id="error-msg">Contraseña incorrecta</p>
+        <input type="password" id="password" placeholder="Contraseña" onkeypress="if(event.key==='Enter')login()">
+        <button onclick="login()">Ingresar</button>
+    </div>
+
+    <script>
+        const API_LOGIN = '../api/login.php';
+        
+        function checkStoredAuth() {
+            return localStorage.getItem('admin_token') !== null;
+        }
+        
+        if (checkStoredAuth()) {
+            window.location.href = 'index.html';
+        }
+
+        async function login() {
+            const password = document.getElementById('password').value;
+            const errorMsg = document.getElementById('error-msg');
+            
+            if (!password) {
+                errorMsg.textContent = 'Ingrese la contraseña';
+                errorMsg.style.display = 'block';
+                return;
+            }
+
+            try {
+                const response = await fetch(API_LOGIN, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ password: password })
+                });
+                const data = await response.json();
+                
+                if (data.success && data.token) {
+                    localStorage.setItem('admin_token', data.token);
+                    window.location.href = 'index.html';
+                } else {
+                    errorMsg.textContent = data.error || 'Contraseña incorrecta';
+                    errorMsg.style.display = 'block';
+                }
+            } catch (error) {
+                errorMsg.textContent = 'Error de conexión';
+                errorMsg.style.display = 'block';
+            }
+        }
+    </script>
+</body>
+</html>

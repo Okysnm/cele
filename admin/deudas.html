@@ -1,0 +1,319 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Deudas - Admin</title>
+    <link rel="stylesheet" href="../css/style.css">
+</head>
+<body>
+    <div class="header">
+        <h1>Minimercado - Admin</h1>
+        <button class="menu-toggle" onclick="toggleMenu()">☰</button>
+        <nav id="main-menu">
+            <a href="../index.html" class="btn btn-light" onclick="closeMenu()">POS</a>
+            <a href="index.html" class="btn btn-light" onclick="closeMenu()">Dashboard</a>
+            <a href="productos.html" class="btn btn-light" onclick="closeMenu()">Productos</a>
+            <a href="clientes.html" class="btn btn-light" onclick="closeMenu()">Clientes</a>
+            <a href="deudas.html" class="btn btn-light" onclick="closeMenu()">Deudas</a>
+            <a href="ventas.html" class="btn btn-light" onclick="closeMenu()">Ventas</a>
+        </nav>
+    </div>
+    <script>
+        function toggleMenu() { document.getElementById('main-menu').classList.toggle('active'); }
+        function closeMenu() { document.getElementById('main-menu').classList.remove('active'); }
+    </script>
+
+    <div class="container">
+        <div class="card">
+            <div class="card-header">
+                <h2>Gestión de Deudas</h2>
+            </div>
+            
+            <div class="flex gap-2 mb-2">
+                <button class="btn btn-primary" onclick="cargarClientesConDeuda()">👥 Clientes con Deuda</button>
+                <button class="btn btn-success" onclick="pagarTodo()">💰 Pagar Todo</button>
+            </div>
+
+            <div id="cliente-seleccionado" class="hidden mb-2">
+                <div class="flex gap-2" style="align-items: center;">
+                    <h3 id="nombre-cliente" style="margin: 0;"></h3>
+                    <button class="btn btn-light" onclick="volverLista()">← Volver</button>
+                </div>
+                <div class="stats-grid mt-1">
+                    <div class="stat-card">
+                        <div class="stat-icon danger">📝</div>
+                        <div class="stat-content">
+                            <h3>Pendiente</h3>
+                            <div class="value" id="deuda-pendiente">$0</div>
+                        </div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-icon success">✓</div>
+                        <div class="stat-content">
+                            <h3>Pagado</h3>
+                            <div class="value" id="deuda-pagado">$0</div>
+                        </div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-icon primary">💵</div>
+                        <div class="stat-content">
+                            <h3>Total</h3>
+                            <div class="value" id="deuda-total">$0</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <table class="table">
+                <thead id="tabla-head">
+                    <tr>
+                        <th>ID</th>
+                        <th>Nombre</th>
+                        <th>Teléfono</th>
+                        <th>Deuda Actual</th>
+                        <th>Ventas Pendientes</th>
+                        <th>Acciones</th>
+                    </tr>
+                </thead>
+                <tbody id="tabla-body">
+                    <tr><td colspan="6">Cargando...</td></tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <div id="modal-pagar" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>Registrar Pago</h3>
+                <button class="modal-close" onclick="cerrarModalPagar()">×</button>
+            </div>
+            <div class="modal-body">
+                <p><strong>Venta:</strong> <span id="pagar-venta-id"></span></p>
+                <p><strong>Total:</strong> <span id="pagar-monto-total"></span></p>
+                <p><strong>Pagado:</strong> <span id="pagar-monto-pagado"></span></p>
+                <p class="text-danger"><strong>Pendiente:</strong> <span id="pagar-monto"></span></p>
+                <hr>
+                <div class="form-group">
+                    <label>Monto a pagar:</label>
+                    <input type="number" id="monto-pagar-input" class="form-control" placeholder="Ingrese monto">
+                </div>
+                <div class="form-group">
+                    <label>Forma de pago:</label>
+                    <select id="forma-pagar" class="form-control">
+                        <option value="efectivo">Efectivo</option>
+                        <option value="tarjeta">Tarjeta</option>
+                        <option value="transferencia">Transferencia</option>
+                    </select>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-light" onclick="cerrarModalPagar()">Cancelar</button>
+                <button class="btn btn-success" onclick="confirmarPago()">✓ Confirmar Pago</button>
+            </div>
+        </div>
+    </div>
+
+    <div id="modal-detalle" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>Detalle de Venta</h3>
+                <button class="modal-close" onclick="document.getElementById('modal-detalle').classList.remove('active')">×</button>
+            </div>
+            <div class="modal-body" id="detalle-contenido"></div>
+            <div class="modal-footer">
+                <button class="btn btn-light" onclick="document.getElementById('modal-detalle').classList.remove('active')">Cerrar</button>
+            </div>
+        </div>
+    </div>
+
+    <script src="../js/app.js"></script>
+    <script>
+        let clienteActual = null;
+        let deudaActual = null;
+        let ventaAPagar = null;
+
+        function formatMoney(num) {
+            return new Intl.NumberFormat('es-AR', { style: 'currency', currency: 'ARS' }).format(num || 0);
+        }
+
+        function verDetalleVenta(ventaId) {
+            if (!deudaActual) return;
+            const venta = deudaActual.ventas.find(v => v.ventaid === ventaId);
+            if (!venta || !venta.items) return;
+            
+            const html = venta.items.map(i => 
+                '<div style="display:flex;justify-content:space-between;padding:8px 0;border-bottom:1px solid #eee;">' +
+                    '<span>' + i.nombre + '</span>' +
+                    '<span>' + i.cantidad + ' x ' + formatMoney(i.precio) + '</span>' +
+                    '<span><strong>' + formatMoney(i.total) + '</strong></span>' +
+                '</div>'
+            ).join('');
+            document.getElementById('detalle-contenido').innerHTML = html;
+            document.getElementById('modal-detalle').classList.add('active');
+        }
+
+        async function cargarClientesConDeuda() {
+            const tbody = document.getElementById('tabla-body');
+            try {
+                const response = await fetch('../api/deudas.php?action=condeuda');
+                const clientes = await response.json();
+                
+                if (clientes.length === 0) {
+                    tbody.innerHTML = '<tr><td colspan="6">No hay clientes con deuda</td></tr>';
+                    return;
+                }
+                
+                tbody.innerHTML = clientes.map(c => {
+                    return '<tr>' +
+                        '<td>' + c.id + '</td>' +
+                        '<td>' + c.nombre + '</td>' +
+                        '<td>' + c.telefono + '</td>' +
+                        '<td class="text-danger">' + formatMoney(c.deudaactual) + '</td>' +
+                        '<td>' + c.ventas_pendientes + '</td>' +
+                        '<td>' +
+                            '<button class="btn btn-sm btn-primary" onclick="verDeudaCliente(' + c.id + ')">Ver</button> ' +
+                            '<button class="btn btn-sm btn-success" onclick="pagarTodoCliente(' + c.id + ')">Pagar Todo</button>' +
+                        '</td>' +
+                    '</tr>';
+                }).join('');
+            } catch (err) {
+                tbody.innerHTML = '<tr><td colspan="6">Error: ' + err.message + '</td></tr>';
+            }
+        }
+
+        async function verDeudaCliente(id) {
+            const tbody = document.getElementById('tabla-body');
+            const thead = document.getElementById('tabla-head');
+            try {
+                const response = await fetch('../api/deudas.php?id=' + id);
+                const deuda = await response.json();
+                
+                clienteActual = id;
+                deudaActual = deuda; // Guardar para detalles
+                
+                document.getElementById('nombre-cliente').textContent = deuda.cliente.nombre;
+                document.getElementById('deuda-pendiente').textContent = formatMoney(deuda.pendiente);
+                document.getElementById('deuda-pagado').textContent = formatMoney(deuda.pagado);
+                document.getElementById('deuda-total').textContent = formatMoney(deuda.total);
+                document.getElementById('cliente-seleccionado').classList.remove('hidden');
+                
+                thead.innerHTML = '<tr><th>Fecha</th><th>Hora</th><th>Total</th><th>Pagado</th><th>Pendiente</th><th>Estado</th><th>Fecha Pago</th><th>Acción</th></tr>';
+                
+                if (deuda.ventas.length === 0) {
+                    tbody.innerHTML = '<tr><td colspan="6">No hay ventas</td></tr>';
+                } else {
+tbody.innerHTML = deuda.ventas.map(v => {
+                        const montoPagado = v.monto_pagado || 0;
+                        const pendiente = v.total - montoPagado;
+                        const estado = v.pagado ? 
+                            '<span class="text-success">✓ Pagado</span>' : 
+                            '<span class="text-danger">⏳ Pendiente</span>';
+                        return '<tr>' +
+                            '<td>' + v.fecha + '</td>' +
+                            '<td>' + v.hora + '</td>' +
+                            '<td>' + formatMoney(v.total) + '</td>' +
+                            '<td>' + formatMoney(montoPagado) + '</td>' +
+                            '<td class="text-danger">' + formatMoney(pendiente) + '</td>' +
+                            '<td>' + estado + '</td>' +
+                            '<td>' + (v.fecha_pago || '-') + '</td>' +
+                            '<td>' +
+                                '<button class="btn btn-sm btn-info" onclick="verDetalleVenta(\'' + v.ventaid + '\')">Detalles</button> ' +
+                                (v.pagado ? '-' : '<button class="btn btn-sm btn-success" onclick="abrirPagarVenta(\'' + v.ventaid + '\', ' + v.total + ', ' + montoPagado + ')">Pagar</button>') +
+                            '</td>' +
+                        '</tr>';
+                    }).join('');
+                }
+            } catch (err) {
+                alert('Error: ' + err.message);
+            }
+        }
+
+        function volverLista() {
+            clienteActual = null;
+            document.getElementById('cliente-seleccionado').classList.add('hidden');
+            document.getElementById('tabla-head').innerHTML = '<tr><th>ID</th><th>Nombre</th><th>Teléfono</th><th>Deuda Actual</th><th>Ventas Pendientes</th><th>Acciones</th></tr>';
+            cargarClientesConDeuda();
+        }
+
+        function abrirPagarVenta(ventaId, montoTotal, montoPagado) {
+            const pendiente = montoTotal - montoPagado;
+            ventaAPagar = { ventaId, montoTotal, montoPagado, pendiente };
+            document.getElementById('pagar-venta-id').textContent = ventaId;
+            document.getElementById('pagar-monto-total').textContent = formatMoney(montoTotal);
+            document.getElementById('pagar-monto-pagado').textContent = formatMoney(montoPagado);
+            document.getElementById('pagar-monto').textContent = formatMoney(pendiente);
+            document.getElementById('monto-pagar-input').value = pendiente;
+            document.getElementById('modal-pagar').classList.add('active');
+        }
+
+        function cerrarModalPagar() {
+            document.getElementById('modal-pagar').classList.remove('active');
+            ventaAPagar = null;
+        }
+
+        async function confirmarPago() {
+            if (!clienteActual || !ventaAPagar) return;
+            
+            const monto = parseFloat(document.getElementById('monto-pagar-input').value) || 0;
+            const forma = document.getElementById('forma-pagar').value;
+            
+            if (monto <= 0) { alert('Ingrese monto mayor a 0'); return; }
+            
+            try {
+                const res = await fetch('../api/deudas.php?action=pagarparcial', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        cliente: clienteActual,
+                        monto: monto,
+                        forma: forma
+                    })
+                });
+                
+                const result = await res.json();
+                
+                if (result.success) {
+                    alert('Pago registrado: ' + formatMoney(result.monto_pagado));
+                    cerrarModalPagar();
+                    verDeudaCliente(clienteActual);
+                } else {
+                    alert(result.error || 'Error al registrar pago');
+                }
+            } catch (err) {
+                alert('Error: ' + err.message);
+            }
+        }
+
+        async function pagarTodoCliente(id) {
+            if (!confirm('¿Pagar toda la deuda de este cliente?')) return;
+            
+            try {
+                const res = await fetch('../api/deudas.php?action=pagartodo', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ cliente: id, monto: 0 })
+                });
+                
+                const result = await res.json();
+                
+                if (result.success) {
+                    alert('Deuda pagada: ' + formatMoney(result.monto_pagado));
+                    cargarClientesConDeuda();
+                } else {
+                    alert(result.error || 'Error');
+                }
+            } catch (err) {
+                alert('Error: ' + err.message);
+            }
+        }
+
+        async function pagarTodo() {
+            alert('Seleccione un cliente para pagar su deuda');
+        }
+
+        cargarClientesConDeuda();
+    </script>
+</body>
+</html>

@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Ventas - Admin</title>
+    <link rel="stylesheet" href="../css/style.css">
+</head>
+<body>
+    <div class="header">
+        <h1>Minimercado - Admin</h1>
+        <button class="menu-toggle" onclick="toggleMenu()">☰</button>
+        <nav id="main-menu">
+            <a href="../index.html" class="btn btn-light" onclick="closeMenu()">POS</a>
+            <a href="index.html" class="btn btn-light" onclick="closeMenu()">Dashboard</a>
+            <a href="productos.html" class="btn btn-light" onclick="closeMenu()">Productos</a>
+            <a href="clientes.html" class="btn btn-light" onclick="closeMenu()">Clientes</a>
+            <a href="deudas.html" class="btn btn-light" onclick="closeMenu()">Deudas</a>
+            <a href="ventas.html" class="btn btn-light" onclick="closeMenu()">Ventas</a>
+        </nav>
+    </div>
+    <script>
+        function toggleMenu() { document.getElementById('main-menu').classList.toggle('active'); }
+        function closeMenu() { document.getElementById('main-menu').classList.remove('active'); }
+    </script>
+
+    <div class="container">
+        <div class="card">
+            <div class="card-header">
+                <h2>Ventas</h2>
+                <input type="date" id="fecha-ventas" class="form-control" onchange="cargarVentasFecha()">
+            </div>
+            
+            <div class="stats-grid mb-2">
+                <div class="stat-card">
+                    <div class="stat-content">
+                        <h3>Total del Día</h3>
+                        <div class="value text-success" id="resumen-dia">$0</div>
+                    </div>
+                </div>
+            </div>
+
+            <table class="table">
+                <thead>
+                    <tr>
+                        <th>ID</th>
+                        <th>Hora</th>
+                        <th>Items</th>
+                        <th>Total</th>
+                        <th>Formas de Pago</th>
+                        <th>Estado</th>
+                    </tr>
+                </thead>
+                <tbody id="ventas-tabla">
+                    <tr><td colspan="6">Cargando...</td></tr>
+                </tbody>
+            </table>
+        </div>
+
+        <div class="card mt-2">
+            <div class="card-header">
+                <h2>Anotados</h2>
+            </div>
+            
+            <h3>Anotados Pendientes</h3>
+            <table class="table">
+                <thead><tr><th>Venta</th><th>Fecha</th><th>Hora</th><th>Cliente</th><th>Pagado</th><th>Pendiente</th></tr></thead>
+                <tbody id="anotados-pendientes">
+                    <tr><td colspan="6">Cargando...</td></tr>
+                </tbody>
+            </table>
+            
+            <h3 class="mt-2">Anotados Pagados</h3>
+            <table class="table">
+                <thead><tr><th>Venta</th><th>Fecha</th><th>Hora</th><th>Cliente</th><th>Monto</th></tr></thead>
+                <tbody id="anotados-pagados">
+                    <tr><td colspan="5">Cargando...</td></tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <script src="../js/app.js"></script>
+    <script>
+        if (!window.localStorage.getItem('admin_token')) {
+            window.location.href = 'login.html';
+        }
+        document.querySelector('.header nav').innerHTML += '<button class="btn btn-danger" onclick="logout()">Salir</button>';
+
+        function formatMoney(amount) {
+            return new Intl.NumberFormat('es-AR', { style: 'currency', currency: 'ARS' }).format(amount);
+        }
+
+        async function cargarVentasFecha() {
+            const fecha = document.getElementById('fecha-ventas').value || new Date().toISOString().split('T')[0];
+            await Promise.all([cargarVentas(fecha), cargarAnotados(fecha)]);
+        }
+
+        async function cargarVentas(fecha) {
+            const tbody = document.getElementById('ventas-tabla');
+            try {
+                const response = await fetch('../api/ventas.php?fecha=' + fecha);
+                const data = await response.json();
+                
+                tbody.innerHTML = data.ventas.map(v => {
+                    const formas = v.pagos.map(p => p.forma).join(', ');
+                    const badge = v.estado === 'completa' ? 'success' : 'warning';
+                    return '<tr>' +
+                        '<td>' + v.id + '</td>' +
+                        '<td>' + v.hora + '</td>' +
+                        '<td>' + v.items.length + ' items</td>' +
+                        '<td>' + formatMoney(v.total) + '</td>' +
+                        '<td>' + formas + '</td>' +
+                        '<td><span class="badge badge-' + badge + '">' + v.estado + '</span></td>' +
+                    '</tr>';
+                }).join('') || '<tr><td colspan="6">No hay ventas</td></tr>';
+
+                document.getElementById('resumen-dia').textContent = formatMoney(data.resumen.total);
+            } catch (err) {
+                tbody.innerHTML = '<tr><td colspan="6">Error: ' + err.message + '</td></tr>';
+            }
+        }
+
+        async function cargarAnotados(fecha) {
+            const pendientesDiv = document.getElementById('anotados-pendientes');
+            const pagadosDiv = document.getElementById('anotados-pagados');
+            
+            try {
+                const response = await fetch('../api/stats.php?tipo=anotados&fecha=' + fecha);
+                const data = await response.json();
+                
+                pendientesDiv.innerHTML = data.pendientes.map(a => 
+                    '<tr><td>' + a.ventaid + '</td><td>' + a.fecha + '</td><td>' + a.hora + '</td><td>' + a.nombreCliente + '</td><td>' + formatMoney(a.monto_pagado) + '</td><td class="text-danger">' + formatMoney(a.monto) + '</td></tr>'
+                ).join('') || '<tr><td colspan="6">No hay pendientes</td></tr>';
+
+                pagadosDiv.innerHTML = data.pagados.map(a => 
+                    '<tr><td>' + a.ventaid + '</td><td>' + a.fecha + '</td><td>' + a.hora + '</td><td>' + a.nombreCliente + '</td><td>' + formatMoney(a.monto) + '</td></tr>'
+                ).join('') || '<tr><td colspan="5">No hay pagados</td></tr>';
+            } catch (err) {
+                pendientesDiv.innerHTML = '<tr><td colspan="6">Error: ' + err.message + '</td></tr>';
+                pagadosDiv.innerHTML = '<tr><td colspan="5">Error: ' + err.message + '</td></tr>';
+            }
+        }
+
+        document.getElementById('fecha-ventas').value = new Date().toISOString().split('T')[0];
+        cargarVentasFecha();
+    </script>
+</body>
+</html>

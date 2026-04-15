@@ -1,0 +1,135 @@
+{
+    "fecha": "2026-04-12",
+    "ventas": [
+        {
+            "id": "V20260412014650842",
+            "fecha": "2026-04-12",
+            "hora": "01:46:50",
+            "items": [
+                {
+                    "productoid": 1,
+                    "nombre": "Test",
+                    "cantidad": 1,
+                    "precio": 100,
+                    "total": 100
+                }
+            ],
+            "pagos": [
+                {
+                    "forma": "anotado",
+                    "monto": 100,
+                    "cliente": 1
+                }
+            ],
+            "total": 100,
+            "estado": "completa",
+            "efectivo": 0,
+            "tarjeta": 0,
+            "transferencia": 0,
+            "anotado": 100,
+            "anotadopagado": 0,
+            "cliente": 1
+        },
+        {
+            "id": "V20260412015719135",
+            "fecha": "2026-04-12",
+            "hora": "01:57:19",
+            "items": [
+                {
+                    "productoid": 2,
+                    "nombre": "Pan Integral",
+                    "cantidad": 1,
+                    "precio": 180,
+                    "total": 180
+                }
+            ],
+            "pagos": [
+                {
+                    "forma": "anotado",
+                    "monto": 180,
+                    "cliente": 2
+                }
+            ],
+            "total": 180,
+            "estado": "completa",
+            "efectivo": 0,
+            "tarjeta": 0,
+            "transferencia": 0,
+            "anotado": 180,
+            "anotadopagado": 0,
+            "cliente": 2
+        },
+        {
+            "id": "V20260412021053998",
+            "fecha": "2026-04-12",
+            "hora": "02:10:53",
+            "items": [
+                {
+                    "productoid": 2,
+                    "nombre": "Pan Integral",
+                    "cantidad": 1,
+                    "precio": 180,
+                    "total": 180
+                },
+                {
+                    "productoid": 1,
+                    "nombre": "Leche La Seren\u00edsima 1L",
+                    "cantidad": 1,
+                    "precio": 250,
+                    "total": 250
+                }
+            ],
+            "pagos": [
+                {
+                    "forma": "efectivo",
+                    "monto": 430
+                }
+            ],
+            "total": 430,
+            "estado": "completa",
+            "efectivo": 430,
+            "tarjeta": 0,
+            "transferencia": 0,
+            "anotado": 0,
+            "anotadopagado": 0,
+            "cliente": null
+        },
+        {
+            "id": "V20260412021114719",
+            "fecha": "2026-04-12",
+            "hora": "02:11:14",
+            "items": [
+                {
+                    "productoid": 4,
+                    "nombre": "Arroz 1kg",
+                    "cantidad": 1,
+                    "precio": 420,
+                    "total": 420
+                }
+            ],
+            "pagos": [
+                {
+                    "forma": "anotado",
+                    "monto": 420,
+                    "cliente": 2
+                }
+            ],
+            "total": 420,
+            "estado": "completa",
+            "efectivo": 0,
+            "tarjeta": 0,
+            "transferencia": 0,
+            "anotado": 420,
+            "anotadopagado": 0,
+            "cliente": 2
+        }
+    ],
+    "resumen": {
+        "total": 1130,
+        "efectivo": 430,
+        "tarjeta": 0,
+        "transferencia": 0,
+        "anotado": 700,
+        "anotadopagado": 0
+    }
+}

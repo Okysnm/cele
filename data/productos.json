@@ -1,0 +1,105 @@
+{
+    "productos": [
+        {
+            "id": 1,
+            "codigo": "012345678901",
+            "nombre": "Leche La Seren\u00edsima 1L",
+            "precio": 250,
+            "stock": 40,
+            "stockminimo": 10,
+            "vencimiento": "2026-04-20",
+            "categoria": "lacteos"
+        },
+        {
+            "id": 2,
+            "codigo": "012345678902",
+            "nombre": "Pan Integral",
+            "precio": 180,
+            "stock": 18,
+            "stockminimo": 15,
+            "vencimiento": "2026-04-12",
+            "categoria": "panaderia"
+        },
+        {
+            "id": 3,
+            "codigo": "012345678903",
+            "nombre": "Huevos Docena",
+            "precio": 350,
+            "stock": 23,
+            "stockminimo": 5,
+            "vencimiento": "2026-05-01",
+            "categoria": "huevos"
+        },
+        {
+            "id": 4,
+            "codigo": "012345678904",
+            "nombre": "Arroz 1kg",
+            "precio": 420,
+            "stock": 35,
+            "stockminimo": 10,
+            "vencimiento": null,
+            "categoria": "almacen"
+        },
+        {
+            "id": 5,
+            "codigo": "012345678905",
+            "nombre": "Fideos Don Vicente 500g",
+            "precio": 180,
+            "stock": 35,
+            "stockminimo": 10,
+            "vencimiento": "2026-12-01",
+            "categoria": "fideos"
+        },
+        {
+            "id": 6,
+            "codigo": "012345678906",
+            "nombre": "Az\u00facar 1kg",
+            "precio": 280,
+            "stock": 20,
+            "stockminimo": 8,
+            "vencimiento": "2027-04-01",
+            "categoria": "almacen"
+        },
+        {
+            "id": 7,
+            "codigo": "012345678907",
+            "nombre": "Aceite Cocinero 900ml",
+            "precio": 650,
+            "stock": 15,
+            "stockminimo": 5,
+            "vencimiento": "2027-01-01",
+            "categoria": "aceites"
+        },
+        {
+            "id": 8,
+            "codigo": "012345678908",
+            "nombre": "Sal Fina 500g",
+            "precio": 120,
+            "stock": 24,
+            "stockminimo": 10,
+            "vencimiento": "2028-01-01",
+            "categoria": "condimentos"
+        },
+        {
+            "id": 9,
+            "codigo": "012345678909",
+            "nombre": "Yerba Mate 1kg",
+            "precio": 890,
+            "stock": 18,
+            "stockminimo": 5,
+            "vencimiento": null,
+            "categoria": "bebidas"
+        },
+        {
+            "id": 10,
+            "codigo": "012345678910",
+            "nombre": "Caf\u00e9 Molido 250g",
+            "precio": 720,
+            "stock": 11,
+            "stockminimo": 3,
+            "vencimiento": "2026-11-01",
+            "categoria": "bebidas"
+        }
+    ],
+    "proximoid": 11
+}

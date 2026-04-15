@@ -1,0 +1,236 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard - Admin</title>
+    <link rel="stylesheet" href="../css/style.css">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+<body>
+    <div class="header">
+        <h1>Minimercado - Admin</h1>
+        <button class="menu-toggle" onclick="toggleMenu()">☰</button>
+        <nav id="main-menu">
+            <a href="../index.html" class="btn btn-light" onclick="closeMenu()">POS</a>
+            <a href="index.html" class="btn btn-light" onclick="closeMenu()">Dashboard</a>
+            <a href="productos.html" class="btn btn-light" onclick="closeMenu()">Productos</a>
+            <a href="clientes.html" class="btn btn-light" onclick="closeMenu()">Clientes</a>
+            <a href="deudas.html" class="btn btn-light" onclick="closeMenu()">Deudas</a>
+            <a href="ventas.html" class="btn btn-light" onclick="closeMenu()">Ventas</a>
+        </nav>
+    </div>
+
+    <div class="container">
+        <div class="stats-grid">
+            <div class="stat-card">
+                <div class="stat-icon success">💰</div>
+                <div class="stat-content">
+                    <h3>Ventas Hoy</h3>
+                    <div class="value" id="stat-ventas-hoy">$0</div>
+                    <div class="subtitle">cantidad: <span id="stat-cantidad-ventas">0</span></div>
+                </div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-icon info">📦</div>
+                <div class="stat-content">
+                    <h3>Productos</h3>
+                    <div class="value" id="stat-productos">0</div>
+                    <div class="subtitle">stock bajo: <span id="stat-stock-bajo">0</span></div>
+                </div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-icon primary">👥</div>
+                <div class="stat-content">
+                    <h3>Clientes</h3>
+                    <div class="value"><span id="stat-clientes">0</span> <span class="subtitle" id="stat-clientes-deuda">(con deuda: <span id="stat-clientescondeuda">0</span>)</span></div>
+                </div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-icon danger">📝</div>
+                <div class="stat-content">
+                    <h3>Deuda Total</h3>
+                    <div class="value" id="stat-deuda">$0</div>
+                    <div class="subtitle">anotado pendiente</div>
+                </div>
+            </div>
+        </div>
+        <div class="stats-grid">
+            <div class="stat-card">
+                <div class="stat-icon success">💵</div>
+                <div class="stat-content">
+                    <h3>Efectivo</h3>
+                    <div class="value" id="stat-efectivo">$0</div>
+                </div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-icon info">💳</div>
+                <div class="stat-content">
+                    <h3>Tarjeta</h3>
+                    <div class="value" id="stat-tarjeta">$0</div>
+                </div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-icon warning">📱</div>
+                <div class="stat-content">
+                    <h3>Transferencia</h3>
+                    <div class="value" id="stat-transferencia">$0</div>
+                </div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-icon danger">📝</div>
+                <div class="stat-content">
+                    <h3>Anotado</h3>
+                    <div class="value" id="stat-anotado">$0</div>
+                    <div class="subtitle">pagado: <span id="stat-anotadopagado">$0</span></div>
+                    <div class="subtitle" style="font-size:11px;">
+                        <span id="stat-anotadopagado-efectivo">efectivo: $0</span><br>
+                        <span id="stat-anotadopagado-tarjeta">tarjeta: $0</span><br>
+                        <span id="stat-anotadopagado-transferencia">transferencia: $0</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="charts-grid">
+            <div class="chart-card">
+                <h3>Ventas por Forma de Pago (Hoy)</h3>
+                <canvas id="chart-dia"></canvas>
+            </div>
+            <div class="chart-card">
+                <h3>Ventas del Mes</h3>
+                <canvas id="chart-mes"></canvas>
+            </div>
+        </div>
+
+        <div class="chart-card mt-2">
+            <h3>Productos Más Vendidos</h3>
+            <canvas id="chart-productos"></canvas>
+        </div>
+    </div>
+
+    <script src="../js/app.js"></script>
+    <script>
+        if (!window.localStorage.getItem('admin_token')) {
+            window.location.href = 'login.html';
+        }
+
+        document.querySelector('.header nav').innerHTML += '<button class="btn btn-danger" onclick="logout(); closeMenu();">Salir</button>';
+        
+        function toggleMenu() {
+            document.getElementById('main-menu').classList.toggle('active');
+        }
+        
+        function closeMenu() {
+            document.getElementById('main-menu').classList.remove('active');
+        }
+
+        function formatMoney(amount) {
+            return new Intl.NumberFormat('es-AR', {
+                style: 'currency',
+                currency: 'ARS'
+            }).format(amount);
+        }
+
+        function loadStats(tipo, fecha) {
+            return fetch('../api/stats.php?tipo=' + tipo + (fecha ? '&fecha=' + fecha : ''))
+                .then(r => r.json());
+        }
+
+        function updateStats(stats) {
+            document.getElementById('stat-ventas-hoy').textContent = formatMoney(stats.ventas_total);
+            document.getElementById('stat-cantidad-ventas').textContent = stats.cantidad_ventas;
+            document.getElementById('stat-productos').textContent = stats.productos_total;
+            document.getElementById('stat-stock-bajo').textContent = stats.productos_stock_bajo;
+            document.getElementById('stat-clientes').textContent = stats.clientes_total || 0;
+            document.getElementById('stat-clientescondeuda').textContent = stats.clientes_con_deuda || 0;
+            document.getElementById('stat-deuda').textContent = formatMoney(stats.deuda_total);
+            document.getElementById('stat-efectivo').textContent = formatMoney(stats.ventas_efectivo);
+            document.getElementById('stat-tarjeta').textContent = formatMoney(stats.ventas_tarjeta);
+            document.getElementById('stat-transferencia').textContent = formatMoney(stats.ventas_transferencia);
+            document.getElementById('stat-anotado').textContent = formatMoney(stats.ventas_anotado);
+            document.getElementById('stat-anotadopagado').textContent = formatMoney(stats.ventas_anotadopagado);
+            document.getElementById('stat-anotadopagado-efectivo').textContent = 'efectivo: ' + formatMoney(stats.ventas_anotadopagado_efectivo);
+            document.getElementById('stat-anotadopagado-tarjeta').textContent = 'tarjeta: ' + formatMoney(stats.ventas_anotadopagado_tarjeta);
+            document.getElementById('stat-anotadopagado-transferencia').textContent = 'transferencia: ' + formatMoney(stats.ventas_anotadopagado_transferencia);
+        }
+
+        loadStats('dia').then(stats => {
+            console.log('Stats:', stats);
+            updateStats(stats);
+            loadAndDrawCharts(stats);
+        }).catch(err => {
+            console.error('Error cargando stats:', err);
+        });
+
+        async function loadAndDrawCharts(statsDia) {
+            try {
+                const statsMes = await loadStats('mes');
+                const statsProductos = await loadStats('productos');
+
+                const ctxDia = document.getElementById('chart-dia');
+                if (ctxDia) {
+                    new Chart(ctxDia, {
+                        type: 'doughnut',
+                        data: {
+                            labels: ['Efectivo', 'Tarjeta', 'Transferencia', 'Anotado'],
+                            datasets: [{
+                                data: [
+                                    statsDia.ventas_efectivo,
+                                    statsDia.ventas_tarjeta,
+                                    statsDia.ventas_transferencia,
+                                    statsDia.ventas_anotado
+                                ],
+                                backgroundColor: ['#28a745', '#17a2b8', '#ffc107', '#dc3545']
+                            }]
+                        }
+                    });
+                }
+
+                const ctxMes = document.getElementById('chart-mes');
+                if (ctxMes) {
+                    new Chart(ctxMes, {
+                        type: 'bar',
+                        data: {
+                            labels: statsMes.dias,
+                            datasets: [{
+                                label: 'Ventas',
+                                data: statsMes.ventas,
+                                backgroundColor: '#007bff'
+                            }]
+                        },
+                        options: {
+                            scales: {
+                                y: { beginAtZero: true }
+                            }
+                        }
+                    });
+                }
+
+                const ctxProductos = document.getElementById('chart-productos');
+                if (ctxProductos && statsProductos.labels) {
+                    new Chart(ctxProductos, {
+                        type: 'bar',
+                        data: {
+                            labels: statsProductos.labels,
+                            datasets: [{
+                                label: 'Cantidad Vendida',
+                                data: statsProductos.cantidades,
+                                backgroundColor: '#28a745'
+                            }]
+                        },
+                        options: {
+                            indexAxis: 'y',
+                            scales: {
+                                x: { beginAtZero: true }
+                            }
+                        }
+                    });
+                }
+            } catch (err) {
+                console.error('Error cargando charts:', err);
+            }
+        }
+    </script>
+</body>
+</html>
